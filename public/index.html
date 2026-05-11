@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Vorbit - Twój własny Discord</title>
+    <style>
+        /* GŁÓWNE STYLE */
+        body { background-color: #313338; color: white; font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* PASEK SERWERÓW (LEWA STRONA) */
+        .sidebar-servers { width: 72px; background-color: #1e1f22; padding: 12px 0; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+        
+        /* POPRAWIONE LOGO V (Schodzi się do dołu) */
+        .logo-v {
+            position: relative;
+            width: 48px; 
+            height: 48px;
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            background-color: #313338;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .logo-v:hover { border-radius: 30%; background-color: #5865f2; }
+
+        /* Lewa część V (większa) */
+        .logo-v::before {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: 8px;
+            width: 10px;
+            height: 32px;
+            background-color: white; 
+            transform: skewX(15deg); 
+            border-radius: 4px;
+        }
+
+        /* Prawa część V (mniejsza, oddzielona) */
+        .logo-v::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 15px;
+            width: 8px;
+            height: 25px;
+            background-color: white;
+            transform: skewX(-15deg);
+            border-radius: 4px;
+        }
+
+        .settings-icon { margin-top: auto; font-size: 24px; cursor: pointer; color: #b5bac1; transition: 0.2s; }
+        .settings-icon:hover { color: white; transform: rotate(45deg); }
+
+        /* PASEK ZNAJOMYCH */
+        .sub-sidebar { width: 240px; background-color: #2b2d31; display: flex; flex-direction: column; padding: 10px; flex-shrink: 0; }
+        .menu-item { padding: 10px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: #949ba4; margin-bottom: 2px; }
+        .menu-item:hover, .menu-item.active { background: #3f4147; color: white; }
+        .sep { height: 1px; background: #35363c; margin: 15px 5px; }
+
+        .friend-item { padding: 8px; border-radius: 4px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem; color: #949ba4; }
+        .friend-item:hover { background: #35373c; color: white; }
+        .status-dot { width: 10px; height: 10px; background: #23a55a; border-radius: 50%; }
+
+        /* GŁÓWNY PANEL CZATU */
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; background: #313338; position: relative; }
+        .top-bar { height: 48px; border-bottom: 1px solid #26272d; display: flex; align-items: center; padding: 0 15px; font-weight: bold; }
+        
+        #chat-view { display: none; flex-direction: column; height: 100%; }
+        #message-display { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        
+        .msg-box { background: #383a40; padding: 10px; border-radius: 8px; max-width: 70%; width: fit-content; border: 1px solid #404249; }
+        .msg-info { font-size: 0.7rem; color: #b5bac1; margin-bottom: 4px; }
+        
+        .chat-input-area { padding: 20px; }
+        .chat-input-wrapper { background: #383a40; padding: 10px 15px; border-radius: 8px; }
+        .chat-input-wrapper input { background: none; border: none; color: white; width: 100%; outline: none; }
+
+        /* STYL DLA @PINGOWANIA */
+        .mention {
+            background-color: rgba(88, 101, 242, 0.3);
+            color: #c9cdfb;
+            font-weight: bold;
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+
+        /* LOGOWANIE */
+        #login-overlay { position: fixed; inset: 0; background: #1e1f22; display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .login-box { background: #313338; padding: 30px; border-radius: 8px; text-align: center; width: 320px; box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
+        .login-box input { width: 90%; padding: 10px; margin: 10px 0; background: #1e1f22; border: none; color: white; border-radius: 4px; }
+        .login-box button { width: 46%; padding: 10px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        
+        .panel { padding: 20px; display: none; }
+        .active-panel { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- OKNO LOGOWANIA -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2>Vorbit</h2>
+            <p style="color: #b5bac1; font-size: 0.9rem;">Witaj z powrotem!</p>
+            <input type="text" id="nick-input" placeholder="Twoja ksywka">
+            <input type="password" id="pass-input" placeholder="Hasło">
+            <div>
+                <button onclick="auth('login')" style="background: #5865f2; color: white;">Zaloguj</button>
+                <button onclick="auth('register')" style="background: #4e5058; color: white;">Rejestracja</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASEK SERWERÓW -->
+    <div class="sidebar-servers">
+        <div class="logo-v" title="Vorbit Home"></div>
+        <div class="sep" style="width: 32px; background: #35363c; height: 2px; margin: 8px 0;"></div>
+        <div class="settings-icon">⚙️</div>
+    </div>
+
+    <!-- PASEK BOCZNY (ZNAJOMI) -->
+    <div class="sub-sidebar">
+        <div class="menu-item active" onclick="showPanel('friends-view')"><span>👥</span> Znajomi</div>
+        <div class="menu-item" onclick="showPanel('tasks-view')"><span>📋</span> Zadania</div>
+        <div class="sep"></div>
+        <div id="sidebar-friends-list"></div>
+    </div>
+
+    <!-- GŁÓWNA TREŚĆ -->
+    <div class="main-content">
+        <div class="top-bar" id="top-title">Znajomi</div>
+        
+        <!-- WIDOK DODAWANIA ZNAJOMYCH -->
+        <div id="friends-view" class="panel active-panel">
+            <h3>Dodaj znajomego</h3>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="friend-nick" placeholder="Wpisz nick..." style="padding:10px; background:#1e1f22; border:none; color:white; border-radius:4px; flex-grow: 1;">
+                <button onclick="sendRequest()" style="padding:10px; background:#5865f2; border:none; color:white; border-radius:4px; cursor:pointer;">Wyślij zaproszenie</button>
+            </div>
+            <div id="requests-list" style="margin-top:30px;"></div>
+        </div>
+
+        <!-- WIDOK ZADAŃ -->
+        <div id="tasks-view" class="panel">
+            <h3>Twoje Zadania</h3>
+            <p style="color: #949ba4;">Lista zadań do zrobienia w Vorbit pojawi się tutaj wkrótce!</p>
+        </div>
+
+        <!-- WIDOK CZATU -->
+        <div id="chat-view">
+            <div id="message-display"></div>
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input type="text" id="chat-input" placeholder="Napisz do znajomego... (użyj @nick by oznaczyć)" onkeypress="handleChatKey(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let myName = "";
+        let currentChatPartner = "";
+
+        // AUTORYZACJA
+        function auth(type) {
+            const nick = document.getElementById('nick-input').value;
+            const pass = document.getElementById('pass-input').value;
+            if(!nick || !pass) return alert("Wypełnij dane!");
+            socket.emit('auth action', { type, nick, pass });
+        }
+
+        socket.on('auth success', (nick) => {
+            myName = nick;
+            document.getElementById('login-overlay').style.display = 'none';
+            socket.emit('user join', nick);
+        });
+
+        socket.on('auth error', (msg) => alert(msg));
+
+        // ZMIANA PANELI
+        function showPanel(id) {
+            document.querySelectorAll('.panel, #chat-view').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(id);
+            target.style.display = (id === 'chat-view') ? 'flex' : 'block';
+            
+            // Odznaczanie aktywnego czatu w pasku bocznym, jeśli wracamy do menu
+            if(id !== 'chat-view') currentChatPartner = "";
+        }
+
+        // CZAT
+        function openChat(nick) {
+            currentChatPartner = nick;
+            document.getElementById('top-title').innerHTML = `<span style="color:#949ba4">@</span> ${nick}`;
+            showPanel('chat-view');
+            socket.emit('get chat history', nick);
+        }
+
+        function handleChatKey(e) {
+            if(e.key === 'Enter') {
+                const msg = document.getElementById('chat-input').value;
+                if(!msg.trim()) return;
+                socket.emit('send private message', { to: currentChatPartner, msg: msg });
+                document.getElementById('chat-input').value = '';
+            }
+        }
+
+        socket.on('chat history', (data) => {
+            const display = document.getElementById('message-display');
+            display.innerHTML = '';
+            data.history.forEach(m => addMessageToUI(m));
+            display.scrollTop = display.scrollHeight;
+        });
+
+        socket.on('new message', (data) => {
+            if(currentChatPartner === data.partner) {
+                addMessageToUI(data.msg);
+                const display = document.getElementById('message-display');
+                display.scrollTop = display.scrollHeight;
+            }
+        });
+
+        // FUNKCJA PINGOWANIA - Zamiana @nick na kolorowy span
+        function formatMessage(text) {
+            const mentionRegex = /@(\w+)/g;
+            return text.replace(mentionRegex, (match) => {
+                return `<span class="mention">${match}</span>`;
+            });
+        }
+
+        function addMessageToUI(m) {
+            const display = document.getElementById('message-display');
+            const formattedText = formatMessage(m.text);
+
+            display.innerHTML += `
+                <div class="msg-box" style="${m.from === myName ? 'align-self: flex-end; background: #4e5058; border-color: #5865f2;' : ''}">
+                    <div class="msg-info"><strong>${m.from}</strong> <span style="font-size:0.6rem; margin-left:5px;">${m.time}</span></div>
+                    <div>${formattedText}</div>
+                </div>`;
+        }
+
+        // SYSTEM ZNAJOMYCH
+        socket.on('update social', (data) => {
+            // Lista na pasku bocznym
+            const sidebar = document.getElementById('sidebar-friends-list');
+            sidebar.innerHTML = '<div style="font-size:0.65rem; color:#949ba4; padding:10px; font-weight:bold;">PRYWATNE WIADOMOŚCI</div>';
+            data.friends.forEach(f => {
+                sidebar.innerHTML += `
+                    <div class="friend-item" onclick="openChat('${f}')">
+                        <div class="status-dot"></div> 
+                        ${f}
+                    </div>`;
+            });
+
+            // Lista zaproszeń w panelu Znajomi
+            const reqList = document.getElementById('requests-list');
+            reqList.innerHTML = '<h4>Oczekujące zaproszenia</h4>';
+            if(data.requests.length === 0) reqList.innerHTML += '<p style="color:#949ba4; font-size:0.9rem;">Brak nowych zaproszeń.</p>';
+            
+            data.requests.forEach(r => {
+                reqList.innerHTML += `
+                    <div style="background:#2b2d31; padding:10px; border-radius:4px; display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                        <span>${r}</span>
+                        <button onclick="socket.emit('accept friend', '${r}')" style="background:#23a55a; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer;">Akceptuj</button>
+                    </div>`;
+            });
+        });
+
+        function sendRequest() {
+            const nick = document.getElementById('friend-nick').value;
+            if(nick) {
+                socket.emit('send friend request', nick);
+                document.getElementById('friend-nick').value = '';
+            }
+        }
+
+        socket.on('social error', (msg) => alert(msg));
+        socket.on('social success', (msg) => console.log(msg));
+    </script>
+</body>
+</html>

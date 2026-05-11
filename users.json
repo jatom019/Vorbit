@@ -1,0 +1,118 @@
+{
+  "lol": {
+    "password": "$2b$10$r0USn8FU/yX3dk0X0O0QCOMjEouUaR/xceBtTOgXQ84TC5W/PBUKG",
+    "friends": [
+      "jatom019"
+    ],
+    "incomingRequests": [],
+    "chats": {
+      "jatom019": [
+        {
+          "from": "jatom019",
+          "text": "elo",
+          "time": "13:16"
+        },
+        {
+          "from": "lol",
+          "text": "siema",
+          "time": "13:16"
+        },
+        {
+          "from": "jatom019",
+          "text": "@lol",
+          "time": "20:17"
+        }
+      ]
+    }
+  },
+  "jatom019": {
+    "password": "$2b$10$tkMVfs0RXtghGbvEHxCFXeyUad1si2aFjJo9aOZAJzZe4/CPLly6C",
+    "friends": [
+      "lol",
+      ""
+    ],
+    "incomingRequests": [],
+    "chats": {
+      "lol": [
+        {
+          "from": "jatom019",
+          "text": "elo",
+          "time": "13:16"
+        },
+        {
+          "from": "lol",
+          "text": "siema",
+          "time": "13:16"
+        },
+        {
+          "from": "jatom019",
+          "text": "@lol",
+          "time": "20:17"
+        }
+      ],
+      "": [
+        {
+          "from": "",
+          "text": "WTF",
+          "time": "13:25"
+        },
+        {
+          "from": "",
+          "text": "wtf",
+          "time": "20:17"
+        },
+        {
+          "from": "",
+          "text": "WTF",
+          "time": "20:17"
+        },
+        {
+          "from": "",
+          "text": "@jatom019",
+          "time": "20:53"
+        },
+        {
+          "from": "jatom019",
+          "text": "@",
+          "time": "20:54"
+        }
+      ]
+    }
+  },
+  "": {
+    "password": "$2b$10$x0pBpDC1RCwhb9kGaFRRlON9ViAwo1CnrJRIJxqIkxWMjHdAWuTCC",
+    "friends": [
+      "jatom019"
+    ],
+    "incomingRequests": [],
+    "chats": {
+      "jatom019": [
+        {
+          "from": "",
+          "text": "WTF",
+          "time": "13:25"
+        },
+        {
+          "from": "",
+          "text": "wtf",
+          "time": "20:17"
+        },
+        {
+          "from": "",
+          "text": "WTF",
+          "time": "20:17"
+        },
+        {
+          "from": "",
+          "text": "@jatom019",
+          "time": "20:53"
+        },
+        {
+          "from": "jatom019",
+          "text": "@",
+          "time": "20:54"
+        }
+      ]
+    }
+  }
+}
